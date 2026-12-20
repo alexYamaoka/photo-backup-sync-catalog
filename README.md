@@ -1,6 +1,6 @@
 # Alice Calendar: photo backup, sync and catalog
 
-A system that backs up photos from a camera card to two drives, proves every copy is good, and turns the result into a calendar you can browse by day. I built it to look after 4,200+ photos of my dog, Alice.
+A system that backs up photos from a camera's SD card to two drives, proves every copy is good, and turns the result into a calendar you can browse by day. I built it to look after 4,200+ photos of my dog, Alice.
 
 > This is a write-up. The code is in a private repository.
 
