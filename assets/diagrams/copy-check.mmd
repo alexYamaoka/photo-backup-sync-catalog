@@ -1,0 +1,14 @@
+flowchart LR
+  card["Photo on the card"]
+  a["Hash A<br/>first read of the card"]
+  b["Hash B<br/>second read, while copying"]
+  partial[("photo.JPG.partial")]
+  c["Hash C<br/>read back from the drive"]
+  check{"A = B = C?"}
+  ok["Rename to photo.JPG"]
+  no["Delete the copy,<br/>report an error"]
+  card --> a --> check
+  card --> b -->|"write, then flush"| partial --> c --> check
+  b --> check
+  check -->|yes| ok
+  check -->|no| no

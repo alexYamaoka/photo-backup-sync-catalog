@@ -10,28 +10,10 @@ The small version already works this way: photos on a drive, facts in SQLite.
 
 ## Uploading one photo
 
-```mermaid
-sequenceDiagram
-  participant P as Phone
-  participant A as Upload API
-  participant D as Metadata DB
-  participant S as Object store
-  participant Q as Queue
-  participant W as Worker
-  P->>A: 1. May I upload? (size, hash)
-  A->>D: Save row: UPLOADING
-  A-->>P: Temporary upload link
-  P->>S: 2. Photo, in parts
-  S-->>P: Got each part
-  P->>A: All parts sent
-  A->>S: Join the parts
-  S->>Q: 3. New photo
-  Q->>W: 4. Job
-  W->>S: Read photo, check its hash
-  W->>S: Save thumbnails
-  W->>D: Mark row: READY
-  W-->>Q: Done
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/upload-flow-dark.png">
+  <img src="../assets/diagrams/upload-flow-light.png" width="900" alt="Upload flow: the phone asks the upload API for a link, sends the photo straight to the object store, and a queue hands the job to a worker that checks the photo and marks it ready">
+</picture>
 
 Solid arrows are requests or messages. Dashed arrows are replies.
 
@@ -51,17 +33,10 @@ Solid arrows are requests or messages. Dashed arrows are replies.
 
 ## When something fails
 
-```mermaid
-flowchart LR
-  q[["Queue"]]
-  w["Worker"]
-  r[("Results saved,<br/>row marked READY")]
-  d[["Dead-letter queue"]]
-  q -->|"1. take job<br/>(hidden, not deleted)"| w
-  w -->|"2. save"| r
-  w -->|"3. done,<br/>delete the job"| q
-  q -->|"failed 5 times"| d
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/queue-and-workers-dark.png">
+  <img src="../assets/diagrams/queue-and-workers-light.png" width="660" alt="A worker takes a job from the queue, saves the results, then tells the queue to delete the job; a job that fails 5 times moves to a dead-letter queue">
+</picture>
 
 The worker says "done" only after saving its results.
 
@@ -79,17 +54,10 @@ Running a job twice has to be harmless. Thumbnails are named by the photo's hash
 
 Alice Calendar checks a copy when it is made, but not again later. At this size that isn't enough, because in a large fleet some drives fail every day.
 
-```mermaid
-flowchart LR
-  read["Read a stored photo,<br/>on a schedule"]
-  same{"Same hash as<br/>when it was saved?"}
-  ok["Next photo"]
-  find["Find a copy that<br/>still matches"]
-  fix["Repair from it"]
-  read --> same
-  same -->|yes| ok
-  same -->|"no, or missing"| find --> fix
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/scrubbing-dark.png">
+  <img src="../assets/diagrams/scrubbing-light.png" width="660" alt="Scrubbing: read a stored photo, compare its hash with the saved one, and repair it from a copy that still matches">
+</picture>
 
 This is called scrubbing. The hash finds the damage, and a second copy (or the repair pieces described below) fixes it. The replacement has to match the saved hash too, or the repair would spread the problem.
 

@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant P as Phone
+  participant A as Upload API
+  participant D as Metadata DB
+  participant S as Object store
+  participant Q as Queue
+  participant W as Worker
+  P->>A: 1. May I upload? (size, hash)
+  A->>D: Save row: UPLOADING
+  A-->>P: Temporary upload link
+  P->>S: 2. Photo, in parts
+  S-->>P: Got each part
+  P->>A: All parts sent
+  A->>S: Join the parts
+  S->>Q: 3. New photo
+  Q->>W: 4. Job
+  W->>S: Read photo, check its hash
+  W->>S: Save thumbnails
+  W->>D: Mark row: READY
+  W-->>Q: Done

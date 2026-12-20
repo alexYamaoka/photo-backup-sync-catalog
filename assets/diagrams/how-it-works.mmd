@@ -1,0 +1,19 @@
+flowchart LR
+  card["Camera card"]
+  archive[("Archive drive")]
+  subgraph ssd["Portable SSD"]
+    inbox[("Inbox")]
+    library[("Library")]
+    previews["Previews"]
+  end
+  subgraph mac["Mac"]
+    db[("SQLite catalog<br/>+ thumbnails")]
+    app["Calendar app"]
+  end
+  card -->|"1. back up"| archive
+  card -->|"1. back up"| inbox
+  inbox -->|"2. sync"| library
+  library -->|"3. index"| db
+  library -->|"3. index"| previews
+  previews -->|"4. score"| db
+  db --> app

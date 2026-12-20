@@ -1,0 +1,9 @@
+flowchart LR
+  q[["Queue"]]
+  w["Worker"]
+  r[("Results saved,<br/>row marked READY")]
+  d[["Dead-letter queue"]]
+  q -->|"1. take job<br/>(hidden, not deleted)"| w
+  w -->|"2. save"| r
+  w -->|"3. done,<br/>delete the job"| q
+  q -->|"failed 5 times"| d

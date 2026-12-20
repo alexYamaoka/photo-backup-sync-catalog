@@ -18,27 +18,10 @@ So the system follows three rules:
 
 ## How it works
 
-```mermaid
-flowchart LR
-  card["Camera card"]
-  archive[("Archive drive")]
-  subgraph ssd["Portable SSD"]
-    inbox[("Inbox")]
-    library[("Library")]
-    previews["Previews"]
-  end
-  subgraph mac["Mac"]
-    db[("SQLite catalog<br/>+ thumbnails")]
-    app["Calendar app"]
-  end
-  card -->|"1. back up"| archive
-  card -->|"1. back up"| inbox
-  inbox -->|"2. sync"| library
-  library -->|"3. index"| db
-  library -->|"3. index"| previews
-  previews -->|"4. score"| db
-  db --> app
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/how-it-works-dark.png">
+  <img src="assets/diagrams/how-it-works-light.png" width="900" alt="Photos go from the camera card to an archive drive and an SSD inbox, then through sync, index and score into a SQLite catalog that the calendar app reads">
+</picture>
 
 1. **Back up.** Each photo is copied from the card to both drives. Both copies are made straight from the card, so a bad copy on one drive can't spread to the other.
 2. **Sync.** New photos in the inbox are copied into a library that only the app writes to. I can tidy the inbox without affecting the library.
@@ -51,22 +34,10 @@ Each step skips what is already done, so it is safe to run again.
 
 Each backup copy needs three SHA-256 hashes that match:
 
-```mermaid
-flowchart LR
-  card["Photo on the card"]
-  a["Hash A<br/>first read of the card"]
-  b["Hash B<br/>second read, while copying"]
-  partial[("photo.JPG.partial")]
-  c["Hash C<br/>read back from the drive"]
-  check{"A = B = C?"}
-  ok["Rename to photo.JPG"]
-  no["Delete the copy,<br/>report an error"]
-  card --> a --> check
-  card --> b -->|"write, then flush"| partial --> c --> check
-  b --> check
-  check -->|yes| ok
-  check -->|no| no
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/copy-check-dark.png">
+  <img src="assets/diagrams/copy-check-light.png" width="900" alt="Hash A and hash B come from two reads of the card and hash C from reading the copy back; if all three match the copy is renamed, otherwise it is deleted and an error is reported">
+</picture>
 
 | Check | What it catches |
 |---|---|

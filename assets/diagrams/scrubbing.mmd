@@ -1,0 +1,9 @@
+flowchart LR
+  read["Read a stored photo,<br/>on a schedule"]
+  same{"Same hash as<br/>when it was saved?"}
+  ok["Next photo"]
+  find["Find a copy that<br/>still matches"]
+  fix["Repair from it"]
+  read --> same
+  same -->|yes| ok
+  same -->|"no, or missing"| find --> fix
