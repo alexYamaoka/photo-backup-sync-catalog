@@ -1,6 +1,6 @@
 # Alice Calendar: photo backup, sync and catalog
 
-A system that backs up photos from a camera's SD card to two drives, proves every copy is good, and turns the result into a calendar you can browse by day. I built it to look after 4,200+ photos of my dog, Alice.
+A system that backs up photos from a camera's SD card to two drives, proves every copy is good, and turns the result into a calendar you can browse by day. I built it to look after 7,700+ photos of my dog, Alice.
 
 > This is a write-up. The code is in a private repository.
 
@@ -10,11 +10,14 @@ A system that backs up photos from a camera's SD card to two drives, proves ever
 
 Erasing a camera card can't be undone. Before I erase one, I want proof that every photo on it is stored correctly in two places. "The copy finished without an error" is not proof.
 
-So the system follows three rules:
+A backup can also fail quietly later: a drive goes bad, or the restore turns out not to work. I don't want to learn that on the day I need it.
+
+So the system follows four rules:
 
 1. **Never overwrite or delete a photo.** Copies are add-only.
 2. **Never trust a copy until it has been read back and checked.**
 3. **Never say a card is safe to erase unless every photo was checked in that same run.**
+4. **Test the backups on a schedule, not during a disaster.**
 
 ## How it works
 
@@ -58,6 +61,22 @@ Four details make this hold up:
 | While copying or checking | A leftover `.partial` file | Removes it and copies again |
 | After the rename | A complete, checked photo | Sees that it matches and skips it |
 
+## How I know the backups still work
+
+A good copy today says nothing about next month, and a backup I have never restored from is only a hope. So checking them is a routine:
+
+| When | What runs |
+|---|---|
+| After each backup from the app | A fast check and a small practice restore |
+| Every week, overnight | A deeper check that re-reads the stored photos on every drive that is plugged in |
+| Before erasing a card | A full comparison of the card with both drives |
+
+**The practice restore** acts as if the main SSD had died. It takes a sample of photos from the archive drive, plus every photo I starred or hid, and runs them through the real sync and index steps into an empty temporary library. Then it checks that those starred and hidden photos came back. The real library is never touched.
+
+**The weekly check** hashes every backed-up photo again and compares it with the hash saved when the copy was proven good. If the two drives disagree, the saved hash shows which one went bad. It also opens each photo to make sure it isn't broken.
+
+The checks only report. They never repair or delete anything, and a failed check shows a warning in the app.
+
 ## Design decisions
 
 **A quick check every day, a full check before erasing.** Re-reading 879 photos (8 GB) on the card and both drives took about 10 minutes, too slow for daily use. The daily run skips photos whose size and date already match, and fully checks new copies. It is never allowed to say "safe to erase". Only the full check can, and only if every photo matches on both drives, there are no errors and nothing needs review.
@@ -76,7 +95,9 @@ Four details make this hold up:
 
 - It is built for one user on one Mac. It is not a distributed system.
 - Both drives are in the same home. There is no off-site copy yet, so it doesn't meet the 3-2-1 backup rule.
-- Copies are checked when they are made, not again later. Regular re-checking (scrubbing) is the main thing missing.
+- The weekly check only covers drives that are plugged in. The archive drive usually isn't, so it mostly gets the fast check and practice restore after backups.
+- The practice restore uses a sample, not every photo.
+- Repairs are manual: the check finds a bad file, and I copy the good one back.
 - Videos are not backed up. If the card has any, it warns about them and won't call the card safe to erase.
 - The calendar shows JPEG photos only.
 
@@ -91,7 +112,7 @@ This part is a design exercise, not something I built. For 10 million users the 
 | `.partial`, then rename | Upload in parts, then join them | The same commit point, over a network |
 | Sync button | Queue and workers | Many users upload at once, and jobs need retries |
 | Copies on two drives | Copies or erasure coding across data centers | In a large fleet, some drives fail every day |
-| Copies checked once, when made | Regular background checks (scrubbing) | Damage has to be found while a good copy still exists |
+| Weekly check, repaired by hand | Constant background checks (scrubbing) with automatic repair | With that many drives, something is always failing |
 
 The full design, with the upload flow, crash handling and the numbers behind it, is in [docs/scaling.md](docs/scaling.md).
 
@@ -100,6 +121,7 @@ The full design, with the upload flow, crash handling and the numbers behind it,
 - **Match the cost of a check to the cost of the mistake.** A cheap check is fine every day. The expensive one belongs right before the step you can't undo.
 - **Make every step safe to repeat.** If a copy is interrupted, the fix is to run it again.
 - **A check only covers the moment it ran.** A copy that was good in August still needs checking in December.
+- **Practice the restore.** Making copies is half of a backup. The other half is showing you can get the photos back.
 
 ## Tech stack
 
@@ -110,6 +132,6 @@ The full design, with the upload flow, crash handling and the numbers behind it,
 | Calendar | React, TypeScript |
 | Photo scoring | Swift, Apple Vision |
 | Timelapse videos | ffmpeg |
-| Quality | 600+ Python tests and 380+ front-end tests, run in CI |
+| Quality | 950+ Python tests and 380+ front-end tests, run in CI |
 
 I set the rules and made the design decisions. AI coding agents wrote most of the code under my direction, and I checked the results.
